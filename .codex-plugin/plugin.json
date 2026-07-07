@@ -1,0 +1,37 @@
+{
+  "name": "agent-skills",
+  "version": "0.1.0",
+  "description": "A personal collection of accumulated agent skills — battle-tested, project-agnostic workflows like the ship pipeline (implement → self-verify → review → commit → PR).",
+  "author": {
+    "name": "Brian Fu",
+    "url": "https://github.com/haywoodfu"
+  },
+  "homepage": "https://github.com/haywoodfu/agent-skills",
+  "repository": "https://github.com/haywoodfu/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "workflow"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Skills",
+    "shortDescription": "Brian's accumulated agent skills, starting with the ship pipeline.",
+    "longDescription": "A growing collection of project-agnostic agent skills. The first, ship, drives a task end to end: read the ticket, discover the project's conventions and CI commands, implement with TDD, self-verify by mirroring CI, run a local code review with severity gates, then commit and open a PR against the project's integration branch.",
+    "developerName": "Brian Fu",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/haywoodfu/agent-skills",
+    "brandColor": "#334155",
+    "defaultPrompt": [
+      "Use $ship ENG-123 to ship this ticket end to end.",
+      "Run the ship pipeline on this task."
+    ]
+  }
+}

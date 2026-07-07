@@ -1,0 +1,20 @@
+{
+  "name": "agent-skills",
+  "description": "A personal collection of accumulated agent skills — battle-tested, project-agnostic workflows like the ship pipeline (implement → self-verify → review → commit → PR) — usable from Claude Code, Codex, and any agent that reads SKILL.md files.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Brian Fu",
+    "url": "https://github.com/haywoodfu"
+  },
+  "homepage": "https://github.com/haywoodfu/agent-skills",
+  "repository": "https://github.com/haywoodfu/agent-skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "workflow",
+    "ship-pipeline"
+  ]
+}

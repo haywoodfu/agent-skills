@@ -1,0 +1,15 @@
+{
+  "name": "agent-skills",
+  "description": "Brian Fu's accumulated agent skills — project-agnostic workflows for Claude Code, Codex, and any agent that reads SKILL.md files.",
+  "owner": {
+    "name": "Brian Fu",
+    "url": "https://github.com/haywoodfu"
+  },
+  "plugins": [
+    {
+      "name": "agent-skills",
+      "source": "./",
+      "description": "Accumulated agent skills: ship (end-to-end task pipeline with self-verification and local code review), with more skills added over time."
+    }
+  ]
+}
