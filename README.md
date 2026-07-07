@@ -18,7 +18,7 @@ Every skill is **discovery-based**: instead of hardcoding one project's commands
 
 ```
 /plugin marketplace add haywoodfu/agent-skills
-/plugin install agent-skills@agent-skills
+/plugin install agent-skills@haywoodfu
 ```
 
 Then in any session: `/ship <ticket-or-task>` (fully qualified: `/agent-skills:ship`). A project-local skill with the same name takes precedence inside that project — that's by design, so teams can keep their own tuned variants.
@@ -43,7 +43,7 @@ Each skill is a self-contained directory — symlink or copy `skills/<name>/` an
 ## Updating
 
 ```
-/plugin marketplace update agent-skills   # Claude Code
+/plugin marketplace update haywoodfu   # Claude Code
 ```
 
 ## Adding a new skill (maintainer notes)
