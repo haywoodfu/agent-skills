@@ -1,6 +1,6 @@
 ---
 name: ship
-description: Implement a task end to end → self-verify → local code review → fix findings → commit → create PR. Use when asked to ship a ticket or task — invoked as /ship <ticket-or-task> in Claude Code (e.g. /ship ENG-123), $ship in Codex, or by an explicit request to run the ship pipeline. Works in any repository by discovering the project's own conventions, commands, and integration branch.
+description: Implement a task end to end → self-verify → local code review → fix findings → commit → independent pre-push review → create PR. Use when asked to ship a ticket or task — invoked as /ship <ticket-or-task> in Claude Code (e.g. /ship ENG-123), $ship in Codex, or by an explicit request to run the ship pipeline. Works in any repository by discovering the project's own conventions, commands, and integration branch.
 ---
 
 # Ship a Task End to End
@@ -130,7 +130,12 @@ runs.
    - Tests and compile checks do not count as runtime evidence — only the
      running app does.
 
-## 5. Local code review (before PR)
+## 5. Local code review (before commit)
+
+This pass is author-side: you review your own change before it lands, using
+whatever review tooling the session has. However thorough it is, it never
+counts as the step 7 gate — that gate requires a reviewer that has not seen
+the code, reading the committed branch.
 
 1. Review the full pending change before committing:
    - If a `code-review` skill is available in the session (built into Claude
@@ -166,12 +171,45 @@ runs.
   issues).
 - No attribution footer.
 
-## 7. Create PR
+## 7. Pre-push review gate (blocking)
 
-1. Review the full change set with `git diff <integration-branch>...HEAD`
-   and the branch's full commit history.
-2. Push with `git push -u origin <branch>`.
-3. `gh pr create --base <integration-branch>` — use the integration branch
+Step 5 was self-review of an uncommitted diff. This gate is a **separate model
+reading the finished branch cold** — it is what catches what the author's own
+review talked itself past. Nothing is pushed until the gate comes back clean.
+
+1. Assemble the review input: the full branch diff
+   (`git diff origin/<integration-branch>...HEAD`) plus the branch's commit
+   history. Review the **branch range, not the working tree** — the change is
+   already committed by now, so a review scoped to uncommitted changes would
+   look at an empty diff and pass vacuously.
+2. Hand it to a model that did not write the code:
+   - Claude Code: spawn a review subagent (Agent tool) with a fresh context.
+     The built-in `code-review` skill at medium effort also works, but confirm
+     it is reviewing the whole `origin/<integration-branch>...HEAD` range and
+     not just uncommitted work.
+   - Codex / other agents: use a review subagent if the session has
+     multi-agent tools; otherwise re-read the full branch diff yourself in a
+     deliberate reviewer stance, judging the code as written.
+   - Give the reviewer the diff and the ticket / task spec — **not** your
+     account of why the code is correct. Explaining your reasoning to the
+     reviewer defeats the point of the gate; let it read the code and
+     disagree.
+3. Require the review to return findings first, ordered by severity, each with
+   a file:line reference — focused on bugs, regressions, missing tests,
+   behavioral risks, and violations of the convention docs found in step 1.
+4. Fix every CRITICAL and HIGH finding; fix MEDIUM findings when the fix is
+   straightforward. For each finding you decline, state the reason — "the
+   reviewer was wrong" is acceptable only with a concrete explanation of why.
+5. After any fix: re-run step 4 (verification), commit the fix, then re-run the
+   gate on the updated branch diff. Repeat until a gate run reports no
+   CRITICAL/HIGH findings.
+6. Report the gate outcome to the user — findings raised, what was fixed, what
+   was declined and why — before pushing.
+
+## 8. Push and create PR
+
+1. Push with `git push -u origin <branch>` — only once step 7's gate is clean.
+2. `gh pr create --base <integration-branch>` — use the integration branch
    discovered in step 2, never assume the repo default branch is the PR
    target (many projects merge features to a staging/develop branch and
    reserve main/master for releases). For the body, use the project's PR
@@ -180,4 +218,4 @@ runs.
    `Notes` sections.
    - If the repo is not hosted on GitHub, use the host's equivalent CLI
      (e.g. `glab mr create`) or ask the user how PRs are created.
-4. Output the PR URL as the final result.
+3. Output the PR URL as the final result.
